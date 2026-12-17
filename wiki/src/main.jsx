@@ -6,6 +6,8 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
+  BookOpenText,
+  Minimize2,
   Bookmark,
   Check,
   ChevronDown,
@@ -30,6 +32,9 @@ import {
 } from "lucide-react";
 import { parseCourse, series, search } from "./course.js";
 import { Architecture, Mask, Quiz } from "./Experiments.jsx";
+import { Preferences, useReading } from "./Reading.jsx";
+import { Code, Callout } from "./LessonBlocks.jsx";
+import "./tokens.css";
 import "./style.css";
 
 const items = parseCourse(
@@ -84,19 +89,6 @@ function Copy({ value, label }) {
   );
 }
 
-function Code({ children }) {
-  const ref = useRef(null);
-  return (
-    <div className="code">
-      <div className="line">
-        Python
-        <Copy value={() => ref.current.innerText} label="Copy code" />
-      </div>
-      <pre ref={ref}>{children}</pre>
-    </div>
-  );
-}
-
 const components = {
   p({ children }) {
     if (children === "::architecture::") return <Architecture />;
@@ -105,7 +97,13 @@ const components = {
     return <p>{children}</p>;
   },
   h2: ({ children }) => <h2 id={slug(children)}>{children}</h2>,
-  pre: Code,
+  pre: ({ children }) => <Code Copy={Copy}>{children}</Code>,
+  blockquote: Callout,
+  table: ({ children }) => (
+    <div className="tableWrap" tabIndex={0}>
+      <table>{children}</table>
+    </div>
+  ),
 };
 
 function SearchBox({ close }) {
@@ -269,6 +267,7 @@ function Sidebar({ page, current, done, saved, close }) {
           <span>{done.filter((id) => !id.startsWith("A")).length} / 40</span>
         </div>
         <progress
+          aria-label="Course progress"
           max="40"
           value={done.filter((id) => !id.startsWith("A")).length}
         />
@@ -472,7 +471,13 @@ function App() {
   const [page, setPage] = useState(route);
   const [menu, setMenu] = useState(false);
   const [searching, setSearching] = useState(false);
-  const [dark, setDark] = useSaved("ai.dark", false);
+  const { settings, set, dark, style } = useReading();
+  const [reading, setReading] = useState(false);
+  const trigger = useRef(null);
+  function closePreferences() {
+    setReading(false);
+    requestAnimationFrame(() => trigger.current?.focus());
+  }
   const [done, setDone] = useSaved("ai.done", []);
   const [saved, setSaved] = useSaved("ai.bookmarks", []);
   const item = items.find((t) => t.id === page);
@@ -486,7 +491,7 @@ function App() {
     function keys(e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
-        setSearching(true);
+        if (!document.querySelector("dialog[open]")) setSearching(true);
       }
       if (e.key === "Escape") close();
     }
@@ -504,7 +509,17 @@ function App() {
       " · Hands-on AI Engineering";
   }, [page, item]);
   return (
-    <div className={dark ? "app dark" : "app"}>
+    <div
+      className={[
+        "app",
+        dark && "dark",
+        settings.focus && "focus",
+        settings.reduced && "reduced",
+      ]
+        .filter(Boolean)
+        .join(" ")}
+      style={style}
+    >
       <header>
         <button
           className="icon mobile"
@@ -533,6 +548,30 @@ function App() {
           <kbd>{/Mac/.test(navigator.platform) ? "⌘" : "Ctrl"} K</kbd>
         </button>
         <div className="tools">
+          {settings.focus && (
+            <button
+              className="icon exitFocus"
+              aria-label="Exit focus mode"
+              title="Exit focus mode"
+              onClick={() => set({ ...settings, focus: false })}
+            >
+              <Minimize2 />
+            </button>
+          )}
+          <button
+            ref={trigger}
+            className="readerBtn"
+            aria-label="Reading preferences"
+            aria-haspopup="dialog"
+            title="Reading preferences"
+            onClick={() => {
+              close();
+              setReading(true);
+            }}
+          >
+            <BookOpenText size={18} />
+            <span>Reading</span>
+          </button>
           <a
             className="icon github"
             href={repo}
@@ -542,9 +581,10 @@ function App() {
             <Github />
           </a>
           <button
-            className="icon"
+            className="icon toggleTheme"
             aria-label={dark ? "Light mode" : "Dark mode"}
-            onClick={() => setDark(!dark)}
+            title={dark ? "Light mode" : "Dark mode"}
+            onClick={() => set({ ...settings, theme: dark ? "light" : "dark" })}
           >
             {dark ? <Sun /> : <Moon />}
           </button>
@@ -573,6 +613,9 @@ function App() {
           <Index savedOnly={page === "bookmarks"} saved={saved} done={done} />
         )}
       </main>
+      {reading && (
+        <Preferences settings={settings} set={set} close={closePreferences} />
+      )}
       {searching && <SearchBox close={() => setSearching(false)} />}
     </div>
   );

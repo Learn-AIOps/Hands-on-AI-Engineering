@@ -14,7 +14,13 @@ npm run dev
 
 Open the local URL printed by Vite. Use Ctrl+K or Cmd+K to search, the arrow keys to choose a result and Enter to open it. Open the course overview for all 40 tutorial entries and 12 advanced briefs. Tutorial 01 contains a working interactive example. The other entries are outlines, several with additional AWS exercises. The architecture diagram uses illustrative outputs. Python snippets are for the learner's own environment. No model, cloud account or external service is needed to read the wiki.
 
-Bookmarks, theme and completion are stored in this browser for this origin. The progress bar counts the 40 core entries. The GitHub icon links to the course repository. The wiki has no sign-in, shared editing, backend, Python execution or AWS integration.
+Bookmarks, reading preferences and completion are stored in this browser for this origin. The progress bar counts the 40 core entries. The GitHub icon links to the course repository. The wiki has no sign-in, shared editing, backend, Python execution or AWS integration.
+
+## Reading and styling
+
+Use the book icon in the header to open **Reading preferences**. Choose Field Guide, Night Shift or the system theme. Switch the article font, change text and code sizes, adjust line height and maximum width, or hide the sidebars with Focus mode. Reset defaults restores the reading settings and keeps your bookmarks and progress.
+
+The [AI Engineering Design skill](../.agents/skills/ai-engineering-design/SKILL.md) guides future wiki changes. Use `$ai-engineering-design` in a Codex request to invoke it explicitly. The shared palette and local font declarations live in [tokens.css](src/tokens.css). Run `npm run contrast` from this folder with Python 3.9+ to check foreground and background pairs. Check focus, hover, charts and small screens manually as well.
 
 ## Write a tutorial
 
@@ -24,6 +30,7 @@ The five files in [content](content/) are the editable source for the prototype.
 - Put one short introduction directly under the title. Use unique plain-text second-level headings for the page contents and third-level headings for subtopics.
 - Link to other tutorials with `[Self-attention](#/07)`. Use full HTTPS URLs for references.
 - Tutorial 01 demonstrates three interactive blocks. The paragraph markers `::architecture::`, `::mask::` and `::quiz::` load local React components. Keep executable UI in reviewed components.
+- Use a blockquote with `> [!TIP]` or `> [!WARNING]` on its own line, followed by the quoted text. These render as an engineering insight or common mistake. Fenced Python examples have syntax highlighting and a copy button.
 - Use `npm test` to check IDs, cross-links, Markdown parsing and search. Run `npm run build` to create the static site in `dist/`. Use `npm run preview` to inspect the built version. Only the development server is needed when editing.
 
 ## How this can grow into a public wiki

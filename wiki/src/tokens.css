@@ -1,0 +1,78 @@
+@font-face {
+  font-family: Inter;
+  src: url("@fontsource-variable/inter/files/inter-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("@fontsource-variable/source-serif-4/files/source-serif-4-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  src: url("@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2")
+    format("woff2");
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  --sans: Inter, system-ui, sans-serif;
+  --serif: "Source Serif 4", Georgia, serif;
+  --mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+/* Field Guide */
+.app {
+  color-scheme: light;
+  --paper: #faf9f4;
+  --panel: #f1f0e9;
+  --ink: #202e31;
+  --body: #303a42;
+  --quiet: #5b6669;
+  --line: #dcdcd1;
+  --edge: #788480;
+  --hover: #e9e9df;
+  --tint: #dbefe7;
+  --accent: #126958;
+  --mark: #a24825;
+  --data: #285c8b;
+  --embedding: #684596;
+  --output: #2a6938;
+  --error: #aa3036;
+  --code-bg: #152531;
+  --code-text: #e2ecec;
+  --code-muted: #a9bac8;
+  --code-keyword: #d3baff;
+  --code-string: #8ce0c9;
+  --code-number: #ffc174;
+  --shadow: #101b2526;
+  --veil: #101b2559;
+  --side: 292px;
+  --bar: 68px;
+}
+
+/* Night Shift */
+.app.dark {
+  color-scheme: dark;
+  --paper: #111d28;
+  --panel: #1e2c39;
+  --ink: #f1f5ef;
+  --body: #dce6e8;
+  --quiet: #a9bac8;
+  --line: #354654;
+  --edge: #8194a3;
+  --hover: #263847;
+  --tint: #1a3d40;
+  --accent: #79ddc3;
+  --mark: #ffc174;
+  --data: #9bceff;
+  --embedding: #cfb4ff;
+  --output: #9cda99;
+  --error: #ffacb0;
+  --code-bg: #0c151d;
+}

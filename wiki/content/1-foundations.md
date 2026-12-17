@@ -28,7 +28,8 @@ Suppose all allowed attention scores are equal. The value vectors are just the n
 
 ::mask::
 
-For the second position, the encoder averages all three values. The causal decoder averages only the first two. Masking before softmax makes the weights over allowed positions sum to one.
+> [!TIP]
+> For the second position, the encoder averages all three values. The causal decoder averages only the first two. Masking before softmax makes the weights over allowed positions sum to one.
 
 ## Try it in PyTorch
 

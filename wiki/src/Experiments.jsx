@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Boxes, RotateCcw, Check, X } from "lucide-react";
 
+const probabilities = [62, 25, 13];
 const variants = [
   [
     "Encoder-only",
@@ -23,8 +24,8 @@ const variants = [
 ];
 
 function Stack({ x, encoder }) {
-  const color = encoder ? "#b4a1ff" : "#5de5c6";
-  const fill = encoder ? "#46387e" : "#09665e";
+  const color = encoder ? "var(--embedding)" : "var(--accent)";
+  const fill = "color-mix(in srgb, " + color + " 18%, var(--paper))";
   return (
     <g transform={`translate(${x} 77)`}>
       {[3, 2, 1, 0].map((i) => (
@@ -62,6 +63,7 @@ export function Architecture() {
   const [mode, setMode] = useState(1);
   const [name, output, words, caption] = variants[mode];
   const dual = mode === 2;
+  const arrow = useId();
   return (
     <figure className="explorer">
       <div className="expTitle">
@@ -86,19 +88,21 @@ export function Architecture() {
           " diagram. " +
           caption +
           " Illustrative output: " +
-          words.join(", ")
+          words
+            .map((w, i) => (mode === 1 ? w + " " + probabilities[i] + "%" : w))
+            .join(", ")
         }
       >
         <defs>
           <marker
-            id="arrow"
+            id={arrow}
             markerWidth="6"
             markerHeight="6"
             refX="5"
             refY="3"
             orient="auto"
           >
-            <path d="M0 0L6 3 0 6" fill="#92b9cb" />
+            <path d="M0 0L6 3 0 6" fill="var(--quiet)" />
           </marker>
         </defs>
         <text x="79" y="28">
@@ -107,16 +111,16 @@ export function Architecture() {
         <text x="573" y="28">
           {output}
         </text>
-        <g fill="none" stroke="#92b9cb" strokeWidth="1.4">
+        <g fill="none" stroke="var(--quiet)" strokeWidth="1.4">
           <path d="M128 74 H142 Q150 74 150 82 V152 Q150 160 142 160 H128" />
           <path
             d={dual ? "M128 117 H164" : "M128 117 H240"}
-            markerEnd="url(#arrow)"
+            markerEnd={`url(#${arrow})`}
           />
-          {dual && <path d="M318 117 H339" markerEnd="url(#arrow)" />}
+          {dual && <path d="M318 117 H339" markerEnd={`url(#${arrow})`} />}
           <path
             d={dual ? "M494 117 H511" : "M405 117 H494"}
-            markerEnd="url(#arrow)"
+            markerEnd={`url(#${arrow})`}
           />
         </g>
         {["red", "mug", "holds"].map((word, i) => (
@@ -127,8 +131,8 @@ export function Architecture() {
               width="98"
               height="32"
               rx="7"
-              fill="#243145"
-              stroke="#485872"
+              fill="var(--paper)"
+              stroke="var(--data)"
             />
             <text y="5" className="token">
               {word}
@@ -147,15 +151,15 @@ export function Architecture() {
                 height="32"
                 y="-16"
                 rx="7"
-                fill={i ? "#243145" : "#133c3c"}
-                stroke={i ? "#485872" : "#50dabc"}
+                fill={i ? "var(--paper)" : "var(--tint)"}
+                stroke={i ? "var(--edge)" : "var(--output)"}
               />
               <text y="5" className="token" x={mode === 1 ? -22 : 0}>
                 {word}
               </text>
               {mode === 1 && (
                 <text y="5" x="29" className="percent">
-                  {[62, 25, 13][i]}%
+                  {probabilities[i]}%
                 </text>
               )}
             </g>
@@ -163,7 +167,15 @@ export function Architecture() {
         })}
       </svg>
       <div className="expMobile">
-        {["red · mug · holds", name, words.join(" / ")].map((x) => (
+        {[
+          "red · mug · holds",
+          name,
+          words
+            .map((w, i) =>
+              mode === 1 ? w + "\u00a0" + probabilities[i] + "%" : w,
+            )
+            .join(" / "),
+        ].map((x) => (
           <div key={x}>{x}</div>
         ))}
       </div>
@@ -176,34 +188,84 @@ export function Architecture() {
 
 export function Mask() {
   const [value, setValue] = useState(12);
+  const [causal, setCausal] = useState(true);
+  const words = ["red", "mug", "holds"];
   return (
-    <div className="exercise">
-      <div className="line">
-        <b>Last value · {value}</b>
-        <button
-          className="icon"
-          aria-label="Reset last value"
-          onClick={() => setValue(12)}
-        >
-          <RotateCcw size={16} />
-        </button>
+    <div className="exercise mask">
+      <div className="matrix">
+        <div className="choices">
+          {["Full", "Causal"].map((label, i) => (
+            <button
+              key={label}
+              aria-pressed={causal === Boolean(i)}
+              onClick={() => setCausal(Boolean(i))}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <table aria-label="Allowed keys for each query">
+          <thead>
+            <tr>
+              <th>↓ →</th>
+              {words.map((w) => (
+                <th key={w} scope="col">
+                  {w}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {words.map((w, r) => (
+              <tr key={w}>
+                <th scope="row">{w}</th>
+                {words.map((word, c) => {
+                  const hidden = causal && c > r;
+                  return (
+                    <td
+                      key={word}
+                      className={hidden ? "hiddenKey" : ""}
+                      aria-label={hidden ? "Hidden" : "Visible"}
+                    >
+                      {hidden ? "—" : "✓"}
+                    </td>
+                  );
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <small>✓ Visible　 ·　 — Hidden</small>
       </div>
-      <input
-        aria-label="Last value"
-        type="range"
-        min="12"
-        max="120"
-        step="3"
-        value={value}
-        onChange={(e) => setValue(+e.target.value)}
-      />
-      <div className="line" aria-live="polite">
-        <span>
-          Encoder mean <b>{(value + 6) / 3}</b>
-        </span>
-        <span>
-          Causal mean <b>3</b>
-        </span>
+      <div className="try">
+        <div className="label">Try it</div>
+        <p>Switch between masks. Which values can “mug” use?</p>
+        <div className="line">
+          <b>Last value · {value}</b>
+          <button
+            className="icon"
+            aria-label="Reset last value"
+            onClick={() => setValue(12)}
+          >
+            <RotateCcw size={16} />
+          </button>
+        </div>
+        <input
+          aria-label="Last value"
+          type="range"
+          min="12"
+          max="120"
+          step="3"
+          value={value}
+          onChange={(e) => setValue(+e.target.value)}
+        />
+        <output aria-live="polite">
+          At “mug”
+          <br />
+          {causal
+            ? "(2 + 4) ÷ 2 = 3"
+            : `(2 + 4 + ${value}) ÷ 3 = ${(value + 6) / 3}`}
+        </output>
       </div>
     </div>
   );
@@ -212,7 +274,7 @@ export function Mask() {
 export function Quiz() {
   const [choice, setChoice] = useState();
   return (
-    <div className="exercise">
+    <div className="exercise quiz">
       <b>At “mug”, which tokens can a causal decoder read?</b>
       {["Only “mug”", "“red” and “mug”", "All three tokens"].map((label, i) => (
         <button
